@@ -1,6 +1,6 @@
-﻿cff-version: 1.2.0
-title: "DeepDCR: AI-assisted En-DCR surgical difficulty stratification from CT dacryocystography"
-message: "If you use this software, please cite the associated DeepDCR manuscript."
+cff-version: 1.2.0
+title: "DeepDCR-PeriCare: integrated CT dacryocystography-based deep learning and language models for patient-centred perioperative communication"
+message: "If you use this software, please cite the associated DeepDCR-PeriCare manuscript."
 type: software
 authors:
   - family-names: Wang
@@ -10,6 +10,6 @@ authors:
   - family-names: Mao
     given-names: Zhen
 repository-code: "https://github.com/Kerui-Wang/DeepDCR"
-version: "1.0.0"
-date-released: "2026-07-07"
+version: "0.2.0"
+date-released: "2026-08-02"
 license: "MIT"
