@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from scripts.scan_public_release import scan
+from deepdcr_pericare.release_scan import scan
 
 
 def test_scanner_rejects_weight_file(tmp_path: Path):
