@@ -1,111 +1,121 @@
-﻿# DeepDCR: AI-assisted En-DCR surgical difficulty stratification from CT dacryocystography
+# DeepDCR-PeriCare
 
-![Python](https://img.shields.io/badge/Python-3.10-blue)
+**Integrated CT dacryocystography-based deep learning and language models for
+patient-centred perioperative communication in endoscopic dacryocystorhinostomy**
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Research Use](https://img.shields.io/badge/Use-research--only-orange)
-![DeepDCR](https://img.shields.io/badge/DeepDCR-v1.0.0-teal)
-![Medical AI](https://img.shields.io/badge/Medical%20AI-CT--DCG-lightgrey)
+![DeepDCR-PeriCare](https://img.shields.io/badge/DeepDCR--PeriCare-v0.2.0-teal)
 
-DeepDCR is a research-use artificial intelligence framework for preoperative endonasal endoscopic dacryocystorhinostomy (En-DCR) planning from CT dacryocystography (CT-DCG). It combines two-stage 3D nnU-Net segmentation, segmentation-derived morphometric and bone-window thickness features, PCA-reduced nnU-Net encoder embeddings, clinical variables and a calibrated Linear SVM classifier to estimate case-level surgical difficulty.
+DeepDCR-PeriCare is a research-use framework for preoperative endonasal
+endoscopic dacryocystorhinostomy (En-DCR) planning and clinician-reviewed
+perioperative communication from CT dacryocystography (CT-DCG). DeepDCR combines
+two-stage 3D nnU-Net segmentation, quantitative morphology and bone-window
+features, PCA-reduced encoder embeddings, clinical variables and a calibrated
+Linear SVM classifier to estimate case-level surgical difficulty. PeriCare then
+translates only locked, minimized DeepDCR outputs and institution-supplied evidence
+cards into clinician-facing and patient-facing communication drafts.
+
+The PeriCare addition is deliberately code-only and privacy-bounded. It does not
+ship patient information, model weights, institutional evidence content, API keys
+or generated case outputs.
 
 ## Key functions
 
-- Automated segmentation of the lacrimal sac, maxilla at the En-DCR site and ipsilateral nasal cavity / endonasal surgical corridor.
-- Morphometric and bone-window thickness feature extraction from predicted masks.
-- Deep imaging embedding extraction from the nnU-Net encoder bottleneck.
-- Calibrated surgical difficulty prediction.
-- Research-use DeepDCR Workstation for CT overlay, 3D segmentation, bone-window thickness mapping, structured feature review and modular report export.
+- Two-stage CT-DCG segmentation of surgery-relevant structures.
+- Morphometric and bone-window thickness feature extraction.
+- PCA-reduced nnU-Net encoder embeddings and calibrated difficulty prediction.
+- Research-use workstation for case-level visualization and structured review.
+- Allowlisted conversion of internal results into a minimized public schema.
+- Evidence-constrained clinician and patient communication drafting.
+- Deterministic schema, privacy, numeric-fidelity and patient-safety validation.
+- Hash-only audit records, with clinician review required before use.
 
 ## Repository contents
 
 | Folder or file | Description |
 |---|---|
-| `DeepDCR_segmentation/` | Segmentation workflow based on a two-stage 3D nnU-Net cascade. |
-| `DeepDCR_classification/` | Feature integration, model training, validation and inference scripts. |
-| `docs/` | Installation guide, feature definitions, model card, app guide and deployment notes. |
-| `configs/` | Public example configuration files and feature schema. |
-| `examples/` | Synthetic placeholder examples only. |
-| `assets/` | Public figures and software screenshots. |
-| `requirements.txt` | Python dependency list. |
+| `DeepDCR_segmentation/` | Two-stage 3D nnU-Net segmentation workflow. |
+| `DeepDCR_classification/` | Feature integration, model training, validation and inference. |
+| `deepdcr_pericare/` | Privacy boundary, schemas, prompts, providers, validators and orchestration. |
+| `docs/` | Installation, feature, model, deployment and PeriCare architecture documentation. |
+| `configs/` | Public example configurations and feature schema. |
+| `examples/` | Explicitly synthetic placeholder examples only. |
+| `tests/` | Synthetic PeriCare privacy, schema, safety and release-scanner tests. |
+| `scripts/scan_public_release.py` | Release scanner for disallowed data, weights and likely secrets. |
 
-## Model overview
+## End-to-end architecture
 
-DeepDCR follows a hybrid design:
+```text
+CT-DCG
+  -> two-stage segmentation
+  -> morphology, thickness and encoder features
+  -> calibrated surgical-difficulty prediction
+  -> allowlisted minimizer and privacy gate
+  -> locked model outputs + runtime evidence cards
+  -> configurable OpenAI-compatible language model
+  -> schema, privacy, numeric-fidelity and safety validation
+  -> clinician review
+  -> approved perioperative communication
+```
 
-1. CT-DCG preprocessing.
-2. Coarse full-field segmentation.
-3. Cropped high-resolution segmentation.
-4. Paste-back to original image space.
-5. Automated feature extraction.
-6. nnU-Net encoder embedding extraction and PCA reduction.
-7. Calibrated surgical difficulty prediction.
-8. Case-level visualization and report export.
+PeriCare never receives raw CT pixels, overlays or deep embeddings through its
+public schema. Exact probabilities, model thresholds and complex imaging
+measurements are prohibited from the patient-facing section. Generated text is a
+draft and cannot authorize medication or procedural changes.
 
-## Input
+## DeepDCR inputs and outputs
 
-- De-identified preoperative CT-DCG data.
-- Basic clinical variables required by the prediction model.
+DeepDCR accepts de-identified preoperative CT-DCG data and the variables required
+by the prediction model. It can produce segmentation masks, morphometric and
+bone-window measurements, PCA-reduced imaging embeddings, a calibrated difficulty
+probability and a structured case-level report.
 
-## Output
+The PeriCare boundary accepts only a pseudonymous case reference, locked prediction
+values, allowlisted case-level morphometrics and derived flags. Institution-supplied
+evidence cards are runtime inputs and are not included in this source release.
 
-- Segmentation masks of surgery-relevant structures.
-- Morphometric and bone-window thickness measurements.
-- PCA-reduced deep imaging embeddings.
-- Calibrated surgical difficulty probability.
-- Structured case-level report.
+## Installation and tests
 
-## Feature groups
+The original imaging dependencies remain in `requirements.txt`. The lightweight
+PeriCare package and its test dependencies can be installed separately:
 
-| Group | Description |
-|---|---|
-| Clinical variables | Age, sex, surgical eye, symptom duration, Munk score, previous treatment history and systemic history. |
-| Lacrimal sac morphology | Volume, surface area, sphericity, equivalent diameter and elongation. |
-| Ipsilateral nasal corridor | Surgery-side nasal cavity / endonasal corridor volume, surface area and spatial relationship to the lacrimal sac. |
-| Maxilla and bone-window features | Ipsilateral maxilla morphology, peri-lacrimal bone burden and local bone-window thickness. |
-| Deep imaging embeddings | PCA-reduced features derived from the frozen nnU-Net encoder bottleneck. |
+```bash
+python -m pip install -e ".[test]"
+pytest
+python scripts/scan_public_release.py .
+python scripts/make_synthetic_request.py
+```
 
-The nasal-cavity features used for prediction are ipsilateral, surgery-side features rather than bilateral nasal-cavity totals.
+Optional language-model and Streamlit dependencies are installed with
+`.[llm]` and `.[app]`. Credentials are read only from the environment variable
+named at runtime; none are stored in this repository.
 
-## Research-use workstation
-
-DeepDCR includes a secure research-use web workstation for case-level review. The workstation supports de-identified CT-DCG upload, CT-overlay visualization, interactive 3D segmentation, bone-window thickness mapping, structured feature tables, difficulty prediction and modular report export.
-
-The workstation includes login authentication and access logging and is intended for institutional research review rather than autonomous clinical decision-making.
+See [`docs/quick_start.md`](docs/quick_start.md),
+[`docs/pericare_architecture.md`](docs/pericare_architecture.md) and
+[`PRIVACY.md`](PRIVACY.md).
 
 ## What is not included
 
-This repository does not contain:
+- Patient CT-DCG images, DICOM metadata or clinical records.
+- Manual or predicted segmentation datasets.
+- Patient case packets or generated communication outputs.
+- Model weights, checkpoints, fitted PCA objects or trained classifiers.
+- Institutional evidence cards, access logs, API credentials or private paths.
 
-- Patient CT-DCG images.
-- Manual segmentation masks.
-- Identifiable clinical metadata.
-- Trained model weights.
-- Internal out-of-fold prediction tables.
-- Institutional file paths.
-- Access logs or uploaded cases.
-
-Model weights and de-identified data may be requested from the corresponding author for academic research, subject to institutional data-governance approval and data-transfer agreements.
-
-## Installation
-
-See [`docs/installation.md`](docs/installation.md).
-
-## Quick start
-
-See [`docs/quick_start.md`](docs/quick_start.md).
-
-## Feature definitions
-
-See [`docs/feature_definitions.md`](docs/feature_definitions.md).
-
-## Model card
-
-See [`docs/model_card.md`](docs/model_card.md).
+Model weights and de-identified data may be requested from the corresponding
+author for academic research, subject to institutional governance and data-transfer
+agreements. They are not part of this public source release.
 
 ## Disclaimer
 
-DeepDCR is provided for research use only. It is not a certified medical device and is not intended for autonomous diagnosis, treatment selection or clinical decision-making. Any use of model outputs must be reviewed by qualified clinicians and validated under local institutional governance.
+DeepDCR-PeriCare is provided for research use only. It is not a certified medical
+device and is not intended for autonomous diagnosis, treatment selection, patient
+communication or clinical decision-making. Every generated communication draft
+must be reviewed and approved by a qualified clinician under local institutional
+governance.
 
 ## Citation
 
-If you use this repository, please cite the associated DeepDCR manuscript.
+If you use this repository, please cite the associated DeepDCR-PeriCare manuscript.

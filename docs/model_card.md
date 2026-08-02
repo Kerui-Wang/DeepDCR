@@ -10,6 +10,7 @@ DeepDCR surgical difficulty prediction system.
 2. Segmentation-derived feature extraction.
 3. Surgical difficulty prediction.
 4. Exploratory 6-month outcome prediction.
+5. Clinician-reviewed, evidence-constrained perioperative communication drafting.
 
 ## Input
 
@@ -22,6 +23,7 @@ De-identified preoperative CT dacryocystography and required clinical variables.
 - PCA-reduced imaging embeddings.
 - Calibrated surgical difficulty probability.
 - Structured case-level report.
+- Validated clinician-facing and patient-facing communication drafts generated only from minimized locked outputs and runtime evidence cards.
 
 ## Intended use
 
@@ -36,6 +38,7 @@ DeepDCR is not intended for:
 - Diagnosis or treatment selection without clinician review.
 - Use on non-CT-DCG imaging modalities without validation.
 - Use outside institutional research governance.
+- Autonomous patient communication or use of an unreviewed generated draft.
 
 ## Limitations
 
@@ -44,6 +47,7 @@ DeepDCR is not intended for:
 - Limited number of operating surgeons.
 - Requires prospective multicentre validation.
 - Model weights are not publicly released because of institutional data-governance restrictions.
+- Language-model output may be incomplete, unsupported or unsafe despite deterministic checks; clinician review remains mandatory.
 
 ## Safety statement
 

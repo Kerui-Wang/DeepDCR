@@ -4,6 +4,16 @@
 *.pyd
 .DS_Store
 .ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+.env
+.env.*
+!.env.example
 
 # Patient-level data
 data/
@@ -27,8 +37,14 @@ tmp/
 *.pth
 *.pt
 *.ckpt
+*.onnx
+*.h5
+*.hdf5
 *.joblib
 *.pkl
+*.sav
+*.npy
+*.npz
 
 # Patient-level tables
 *.xlsx
