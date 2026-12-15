@@ -26,9 +26,8 @@ Schema + privacy + numeric-fidelity + safety validation
 Clinician-reviewed draft + content-free audit hashes
 ```
 
-The package is a constrained translation layer. It neither trains nor replaces
-the DeepDCR segmentation and classification models, and it does not make autonomous
-clinical decisions.
+The PeriCare translation layer consumes predictions from an upstream classifier.
+The separate `deepdcr-ridge` command handles A2 training and prediction.
 
 ## Public input boundary
 
@@ -44,6 +43,11 @@ an already minimized dictionary. It preserves only:
 Clinical blocks, image paths, raw pixels, overlays, embeddings, free-text notes and
 unapproved fields are discarded. Direct identifiers are rejected before
 minimization. The local case reference is not included in the language-model prompt.
+
+For `model_version="Ridge2"`, the minimizer uses the fixed threshold
+`0.308558315190382` and rejects a conflicting value. Legacy and unversioned
+packets must supply their own `surgical_difficulty_threshold`. Preserve the
+original threshold and model version when importing archived scores.
 
 ## Runtime sequence
 

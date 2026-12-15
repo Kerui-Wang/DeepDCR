@@ -25,6 +25,12 @@ The report export module generates a structured case-level report containing:
 - Surgical difficulty probability.
 - Exportable PDF, PNG and ZIP report package.
 
+When reviewing A2 Ridge results, use the classifier's full-precision threshold
+for the decision. The report may show `0.309` for readability. Label archived
+out-of-fold predictions explicitly if the displayed segmentation comes from
+a different run. Generate a fresh prediction before attributing a score to
+new measurements.
+
 ## Disclaimer
 
 The workstation is for institutional research review only and is not intended for autonomous clinical decision-making.

@@ -22,4 +22,6 @@ Please contact the corresponding author for academic access, subject to institut
 
 The public repository does not include patient CT-DCG images, manual masks or identifiable clinical metadata.
 
-Synthetic placeholder files are provided only for schema inspection.
+Use the [synthetic features](../examples/synthetic_case/synthetic_features.csv)
+to test prediction with a trusted local model. The [quick start](quick_start.md)
+also covers PeriCare validation without fitted weights.
