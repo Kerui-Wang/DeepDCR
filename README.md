@@ -10,10 +10,10 @@ patient-centred perioperative communication in endoscopic dacryocystorhinostomy*
 
 DeepDCR-PeriCare is a research-use framework for preoperative endonasal
 endoscopic dacryocystorhinostomy (En-DCR) planning and clinician-reviewed
-perioperative communication from CT dacryocystography (CT-DCG). DeepDCR combines
-two-stage 3D nnU-Net segmentation, quantitative morphology and bone-window
-features, PCA-reduced encoder embeddings, clinical variables and a calibrated
-Linear SVM classifier to estimate case-level surgical difficulty. PeriCare then
+perioperative communication from CT dacryocystography (CT-DCG). DeepDCR uses
+two-stage 3D nnU-Net segmentation to measure anatomy. The **A2 Ridge logistic
+regression** classifier (`Ridge2`) combines seven clinical variables with twelve
+morphometric measurements to estimate surgical difficulty. PeriCare then
 translates only locked, minimized DeepDCR outputs and institution-supplied evidence
 cards into clinician-facing and patient-facing communication drafts.
 
@@ -25,7 +25,7 @@ or generated case outputs.
 
 - Two-stage CT-DCG segmentation of surgery-relevant structures.
 - Morphometric and bone-window thickness feature extraction.
-- PCA-reduced nnU-Net encoder embeddings and calibrated difficulty prediction.
+- A2 Ridge training, out-of-fold evaluation and single-case prediction.
 - Research-use workstation for case-level visualization and structured review.
 - Allowlisted conversion of internal results into a minimized public schema.
 - Evidence-constrained clinician and patient communication drafting.
@@ -37,12 +37,12 @@ or generated case outputs.
 | Folder or file | Description |
 |---|---|
 | `DeepDCR_segmentation/` | Two-stage 3D nnU-Net segmentation workflow. |
-| `DeepDCR_classification/` | Feature integration, model training, validation and inference. |
+| `DeepDCR_classification/` | Feature extraction, A2 Ridge training and prediction, and historical model comparisons. |
 | `deepdcr_pericare/` | Privacy boundary, schemas, prompts, providers, validators and orchestration. |
 | `docs/` | Installation, feature, model, deployment and PeriCare architecture documentation. |
 | `configs/` | Public example configurations and feature schema. |
 | `examples/` | Explicitly synthetic placeholder examples only. |
-| `tests/` | Synthetic PeriCare privacy, schema, safety and release-scanner tests. |
+| `tests/` | Synthetic classifier, PeriCare and release-scanner tests. |
 | `scripts/scan_public_release.py` | Release scanner for disallowed data, weights and likely secrets. |
 
 ## End-to-end architecture
@@ -50,8 +50,8 @@ or generated case outputs.
 ```text
 CT-DCG
   -> two-stage segmentation
-  -> morphology, thickness and encoder features
-  -> calibrated surgical-difficulty prediction
+  -> morphometric measurements including maximum bone thickness
+  -> A2 Ridge surgical-difficulty prediction with clinical variables
   -> allowlisted minimizer and privacy gate
   -> locked model outputs + runtime evidence cards
   -> configurable OpenAI-compatible language model
@@ -67,10 +67,10 @@ draft and cannot authorize medication or procedural changes.
 
 ## DeepDCR inputs and outputs
 
-DeepDCR accepts de-identified preoperative CT-DCG data and the variables required
-by the prediction model. It can produce segmentation masks, morphometric and
-bone-window measurements, PCA-reduced imaging embeddings, a calibrated difficulty
-probability and a structured case-level report.
+The [A2 feature table](docs/feature_definitions.md) specifies all 19 inputs.
+The classifier assigns `difficult` when the unrounded probability is at least
+`0.308558315190382` and `general` otherwise. The
+[model card](docs/model_card.md) describes the fitting procedure and intended use.
 
 The PeriCare boundary accepts only a pseudonymous case reference, locked prediction
 values, allowlisted case-level morphometrics and derived flags. Institution-supplied
@@ -78,16 +78,19 @@ evidence cards are runtime inputs and are not included in this source release.
 
 ## Installation and tests
 
-The original imaging dependencies remain in `requirements.txt`. The lightweight
-PeriCare package and its test dependencies can be installed separately:
+For tabular A2 Ridge classification and PeriCare, install the optional
+classifier dependencies and follow the [quick start](docs/quick_start.md).
+The commands below use synthetic tests. Fitting a model requires a separate
+training set kept outside the repository.
 
 ```bash
-python -m pip install -e ".[test]"
-pytest
+python -m pip install -e ".[ridge,test]"
+python -m pytest
 python scripts/scan_public_release.py .
 python scripts/make_synthetic_request.py
 ```
 
+For PeriCare alone, use `.[test]`. Imaging dependencies are in `requirements.txt`.
 Optional language-model and Streamlit dependencies are installed with
 `.[llm]` and `.[app]`. Credentials are read only from the environment variable
 named at runtime; none are stored in this repository.

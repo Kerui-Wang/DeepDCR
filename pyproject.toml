@@ -13,15 +13,17 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+ridge = ["numpy>=1.23", "pandas>=1.5", "scikit-learn>=1.2", "joblib>=1.2"]
 llm = ["openai>=1.30,<3"]
 app = ["streamlit>=1.35,<2"]
 test = ["pytest>=8,<10"]
 
 [project.scripts]
+deepdcr-ridge = "DeepDCR_classification.ridge:main"
 deepdcr-pericare = "deepdcr_pericare.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["deepdcr_pericare*"]
+include = ["deepdcr_pericare*", "DeepDCR_classification*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
