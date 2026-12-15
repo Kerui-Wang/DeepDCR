@@ -3,10 +3,10 @@
 **Integrated CT dacryocystography-based deep learning and language models for
 patient-centred perioperative communication in endoscopic dacryocystorhinostomy**
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-![Research Use](https://img.shields.io/badge/Use-research--only-orange)
-![DeepDCR-PeriCare](https://img.shields.io/badge/DeepDCR--PeriCare-v0.2.0-teal)
+[https://img.shields.io/badge/Python-3.10%2B-blue]
+[https://img.shields.io/badge/License-MIT-green.svg]
+[https://img.shields.io/badge/Use-research--only-orange]
+[https://img.shields.io/badge/DeepDCR--PeriCare-v0.2.0-teal]
 
 DeepDCR-PeriCare is a research-use framework for preoperative endonasal
 endoscopic dacryocystorhinostomy (En-DCR) planning and clinician-reviewed
@@ -72,6 +72,14 @@ The classifier assigns `difficult` when the unrounded probability is at least
 `0.308558315190382` and `general` otherwise. The
 [model card](docs/model_card.md) describes the fitting procedure and intended use.
 
+> **Note on classification scripts:** `DeepDCR_classification/train_eval_hybrid_ablation_modelzoo.py`
+> is retained as a legacy exploratory ablation script from an earlier development stage.
+> The final manuscript evaluates four classifiers (`Ridge logistic regression`,
+> `Calibrated linear SVM`, `CatBoost`, and `XGBoost`) across A1–A3 feature sets,
+> locking `DeepDCR_classification/ridge.py` (**A2 Ridge logistic regression**,
+> threshold `0.308558315190382`) for surgical difficulty and **A2 XGBoost**
+> (threshold `0.072592`, internal OOF sensitivity ≥95%) for exploratory 6-month failure.
+
 The PeriCare boundary accepts only a pseudonymous case reference, locked prediction
 values, allowlisted case-level morphometrics and derived flags. Institution-supplied
 evidence cards are runtime inputs and are not included in this source release.
@@ -122,3 +130,16 @@ governance.
 ## Citation
 
 If you use this repository, please cite the associated DeepDCR-PeriCare manuscript.
+
+## Contributors
+
+### Lead Developer
+- **Kerui Wang** — Research design, methodology,
+  software development and clinical evaluation.
+
+### AI-Assisted Development
+- **OpenAI Codex**
+- **Claude (Anthropic)**
+
+AI tools were used to assist with software development.
+The research team retains responsibility for the code, scientific interpretation and final results.
