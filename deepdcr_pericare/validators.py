@@ -7,6 +7,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from .difficulty import DIFFICULTY_THRESHOLD, MODEL_VERSION
 from .privacy import assert_no_phi
 from .schemas import PeriCareOutput, PeriCareRequest, ValidationReport
 
@@ -124,6 +125,12 @@ def _patient_locked_number_disclosures(
         round(request.deepdcr.surgical_difficulty_threshold, 6),
         round(request.deepdcr.surgical_difficulty_threshold * 100, 6),
     }
+    if request.deepdcr.model_version == MODEL_VERSION:
+        # Protect the three-decimal clinical display and its percentage equivalent.
+        probability_values.update({
+            round(DIFFICULTY_THRESHOLD, 3),
+            round(DIFFICULTY_THRESHOLD * 100, 1),
+        })
     exposed_probabilities = sorted(observed & probability_values)
     if exposed_probabilities:
         disclosures.append(f"probability_or_threshold:{exposed_probabilities}")

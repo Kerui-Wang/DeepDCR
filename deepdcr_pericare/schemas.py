@@ -5,6 +5,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .difficulty import DIFFICULTY_THRESHOLD, MODEL_VERSION
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -54,6 +56,11 @@ class DeepDCRResult(StrictModel):
 
     @model_validator(mode="after")
     def class_matches_threshold(self) -> "DeepDCRResult":
+        if (
+            self.model_version == MODEL_VERSION
+            and self.surgical_difficulty_threshold != DIFFICULTY_THRESHOLD
+        ):
+            raise ValueError("Ridge2 requires the full-precision locked threshold")
         expected = (
             DifficultyClass.difficult
             if self.surgical_difficulty_probability >= self.surgical_difficulty_threshold
