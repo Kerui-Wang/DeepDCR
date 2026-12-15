@@ -119,3 +119,16 @@ governance.
 ## Citation
 
 If you use this repository, please cite the associated DeepDCR-PeriCare manuscript.
+
+## Contributors
+
+### Lead Developer
+- **Kerui Wang** — Research design, methodology,
+  software development and clinical evaluation.
+
+### AI-Assisted Development
+- **OpenAI Codex**
+- **Claude (Anthropic)**
+
+AI tools were used to assist with software development.
+The research team retains responsibility for the code, scientific interpretation and final results.
