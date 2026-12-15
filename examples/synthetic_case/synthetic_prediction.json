@@ -1,6 +1,7 @@
-﻿{
+{
   "case_id": "SYN-001",
-  "difficulty_probability": 0.42,
-  "predicted_class": "normal_or_intermediate",
-  "note": "Synthetic placeholder output only. Not a patient result."
+  "model_version": "Ridge2",
+  "surgical_difficulty_probability": 0.42,
+  "surgical_difficulty_threshold": 0.308558315190382,
+  "surgical_difficulty_class": "difficult"
 }
