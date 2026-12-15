@@ -5,12 +5,15 @@ from __future__ import annotations
 
 import json
 
+from deepdcr_pericare.difficulty import DIFFICULTY_THRESHOLD, MODEL_VERSION
+
 example = {
     "case_id": "SYNTHETIC-001",
+    "model_version": MODEL_VERSION,
     "surgical_side": "left",
     "deepdcr_outputs": {
         "surgical_difficulty_probability": 0.68,
-        "surgical_difficulty_threshold": 0.50,
+        "surgical_difficulty_threshold": DIFFICULTY_THRESHOLD,
     },
     "morph_thick": {
         "lac_volume_mm3": 250.0,
