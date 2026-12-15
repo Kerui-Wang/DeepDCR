@@ -4,24 +4,12 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from .difficulty import DIFFICULTY_THRESHOLD, MODEL_VERSION, MORPHOLOGY
 from .privacy import assert_no_direct_identifiers, assert_no_phi, sanitize_case_id
 from .schemas import DeepDCRResult, DifficultyClass, FollowUpPriority
 
 
-PUBLIC_MORPHOMETRIC_ALLOWLIST = {
-    "lac_volume_mm3",
-    "lac_sphericity",
-    "lac_equiv_diameter_mm",
-    "lac_elongation_pca",
-    "nas_ipsi_volume_mm3",
-    "dist_lac_cent_to_nas_cent_mm",
-    "bone_path_total_len_mm",
-    "max_ipsi_volume_mm3",
-    "max_ipsi_surface_area_mm2",
-    "max_bone_burden_within_lac_dilate_mm3",
-    "angle_maxilla_majoraxis_to_sagittal_deg",
-    "maxilla_thickness_max_mm",
-}
+PUBLIC_MORPHOMETRIC_ALLOWLIST = frozenset(MORPHOLOGY)
 
 PUBLIC_FLAG_ALLOWLIST = {
     "bone_window_burden",
@@ -73,13 +61,29 @@ def build_public_deepdcr_result(source: dict[str, Any]) -> DeepDCRResult:
     if "case_id" not in source:
         raise ValueError("A pseudonymous case_id is required")
 
+    versions = {
+        str(obj["model_version"]).strip()
+        for obj in (source, deep)
+        if obj.get("model_version")
+    }
+    if len(versions) > 1:
+        raise ValueError("Conflicting model_version values")
+    version = next(iter(versions), None)
     probability = float(deep["surgical_difficulty_probability"])
-    threshold = float(deep.get("surgical_difficulty_threshold", 0.5))
+    if "surgical_difficulty_threshold" in deep:
+        threshold = float(deep["surgical_difficulty_threshold"])
+    elif version == MODEL_VERSION:
+        threshold = DIFFICULTY_THRESHOLD
+    else:
+        raise ValueError("An explicit surgical_difficulty_threshold is required outside Ridge2")
     class_value = (
         DifficultyClass.difficult
         if probability >= threshold
         else DifficultyClass.general
     )
+
+    if "surgical_difficulty_class" in deep and deep["surgical_difficulty_class"] != class_value:
+        raise ValueError("Provided class disagrees with probability and threshold")
 
     side = "unknown"
     source_side = source.get("surgical_side")
@@ -115,7 +119,7 @@ def build_public_deepdcr_result(source: dict[str, Any]) -> DeepDCRResult:
         morphometrics=public_morph,
         derived_flags=public_flags,
         follow_up_priority_seed=FollowUpPriority(follow_up_raw),
-        model_version=(str(source["model_version"]) if source.get("model_version") else None),
+        model_version=version,
     )
     assert_no_phi(result.model_dump(mode="json"))
     return result

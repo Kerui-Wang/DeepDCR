@@ -1,7 +1,12 @@
-﻿segmentation:
+segmentation:
   coarse_model: "Dataset102_CoarseMaxillaNasal"
   fine_model: "Dataset103_FineCropped"
 
 classification:
-  difficulty_model: "A3_full_hybrid_LinearSVM_Cal"
+  difficulty_model: "Ridge2"
+  difficulty_algorithm: "A2 Ridge logistic regression"
+  difficulty_threshold: 0.308558315190382
+  difficulty_threshold_rule: "Internal OOF Youden, difficult if p >= threshold"
+  difficulty_model_path: "../private/ridge.joblib"
+  difficulty_feature_schema: "configs/feature_schema.json"
   outcome_model: "exploratory_6_month_failure_model"

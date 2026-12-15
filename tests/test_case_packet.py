@@ -41,6 +41,7 @@ def test_public_schema_input_is_accepted():
 def test_free_text_flag_is_discarded():
     source = {
         "case_id": "SYNTHETIC-003",
+        "model_version": "Ridge2",
         "deepdcr_outputs": {"surgical_difficulty_probability": 0.4},
         "derived_flags": {"bone_window_burden": "free text with spaces"},
     }

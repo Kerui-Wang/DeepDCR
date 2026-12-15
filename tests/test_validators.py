@@ -1,5 +1,9 @@
 from copy import deepcopy
 
+import pytest
+
+from deepdcr_pericare.difficulty import DIFFICULTY_THRESHOLD, MODEL_VERSION
+
 from deepdcr_pericare.schemas import (
     DeepDCRResult,
     EvidenceCard,
@@ -109,6 +113,24 @@ def test_patient_probability_disclosure_fails():
     )
     _, report = validate_output(output, make_request())
     assert not report.numeric_fidelity_valid
+    assert any("patient_locked_number_disclosure" in error for error in report.errors)
+
+
+@pytest.mark.parametrize("display", ["0.309", "30.9%"])
+def test_patient_rounded_ridge_threshold_disclosure_fails(display):
+    request = make_request()
+    request.deepdcr = DeepDCRResult(
+        case_id="SYN-VAL-002",
+        model_version=MODEL_VERSION,
+        surgical_difficulty_probability=0.68,
+        surgical_difficulty_threshold=DIFFICULTY_THRESHOLD,
+        surgical_difficulty_class="difficult",
+    )
+    output = make_output()
+    output["patient_facing_explanation"]["deepdcr_result_in_plain_language"] = (
+        f"模型阈值为 {display}。"
+    )
+    _, report = validate_output(output, request)
     assert any("patient_locked_number_disclosure" in error for error in report.errors)
 
 

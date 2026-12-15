@@ -2,7 +2,12 @@
 
 This repository provides research-use source code for DeepDCR.
 
-## Recommended environment
+## Tabular A2 Ridge classifier
+
+For precomputed features, follow the [quick start](quick_start.md). The
+`ridge` extra installs the tabular classifier dependencies. It runs on CPU.
+
+## Imaging workflow
 
 - Python 3.10
 - CUDA-compatible GPU for nnU-Net inference
@@ -17,6 +22,7 @@ This repository provides research-use source code for DeepDCR.
 ```bash
 git clone https://github.com/Kerui-Wang/DeepDCR.git
 cd DeepDCR
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+```
 
 Model weights are not included in the public repository and must be requested separately for academic research.
